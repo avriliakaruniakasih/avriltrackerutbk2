@@ -1,0 +1,581 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avril's UTBK Journey ♡</title>
+<style>
+:root {
+  --baby:#eaf6ff;
+  --sky:#9bd2ff;
+  --blue:#5ca9ee;
+  --cobalt:#2865aa;
+  --pink:#ffe0ed;
+  --white:#fff;
+  --text:#31577d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Trebuchet MS",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle,#b9dcfa 2px,transparent 3px) 0 0/35px 35px,
+    linear-gradient(135deg,#eaf6ff,#fff2f7);
+}
+header{
+  text-align:center;
+  padding:30px 15px;
+  background:linear-gradient(120deg,#80c5ff,#c6e8ff,#ffdce9);
+  border-bottom:5px dotted white;
+}
+header h1{margin:5px;font-size:2rem;color:#245f9d}
+nav{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:8px;padding:15px;position:sticky;top:0;
+  background:#eaf6ffed;z-index:5;
+}
+nav a{
+  text-decoration:none;color:#2463a5;
+  background:white;padding:9px 13px;
+  border-radius:20px;font-weight:bold;
+  box-shadow:0 3px 8px #b5d9f0;
+}
+main{max-width:1050px;margin:auto;padding:12px}
+section{
+  background:#ffffffed;margin:18px 0;padding:20px;
+  border-radius:22px;border:2px solid #cce7ff;
+  box-shadow:0 5px 15px #b8d9ee70;
+  scroll-margin-top:80px;
+}
+h2{color:#327ab8;margin-top:0}
+h3{color:#5799ce}
+button{
+  border:0;background:#70b7f5;color:white;
+  padding:10px 15px;border-radius:12px;
+  cursor:pointer;font-weight:bold;margin:4px;
+}
+button:hover{background:#438fd0}
+input,textarea,select{
+  padding:9px;border:1px solid #b8d9f5;
+  border-radius:9px;max-width:100%;color:#31577d;
+}
+textarea{width:100%}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px;
+}
+.card{
+  background:#f0f8ff;border-radius:16px;padding:15px;
+  border:1px dashed #9acbfa;margin:7px 0;
+}
+.quote{
+  text-align:center;font-size:1.1rem;font-weight:bold;
+  color:#397db6;padding:18px;background:#f0f8ff;
+  border-radius:15px;
+}
+.countdown{text-align:center;font-size:1.8rem;color:#367ec0;font-weight:bold}
+.progress{background:#dceeff;height:16px;border-radius:20px;overflow:hidden}
+.bar{height:100%;background:#69b4f4;width:0%}
+.photo{
+  width:100%;height:190px;object-fit:cover;
+  border:8px solid white;border-bottom:25px solid white;
+  box-shadow:0 3px 10px #aac8df;border-radius:4px;
+}
+.photo-box{text-align:center}
+.small{font-size:.85rem;color:#6b91b2}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px;border-bottom:1px solid #d6eaff;text-align:left}
+footer{text-align:center;padding:25px;color:#5788b2}
+</style>
+</head>
+<body>
+
+<header>
+<h1>୨୧ Avril's UTBK Journey ୨୧</h1>
+<p>Dream • Study • Pray • Believe</p>
+<p>Future Teknik Geologi ITB ♡</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#dream">Dream Board</a>
+<a href="#planner">Planner</a>
+<a href="#questions">200 Soal</a>
+<a href="#timer">Timer</a>
+<a href="#tryout">Tryout</a>
+<a href="#mistakes">Mistakes</a>
+<a href="#journal">Journal</a>
+<a href="#reports">Reports</a>
+<a href="#settings">Settings</a>
+</nav>
+
+<main>
+
+<section id="home">
+<div class="quote">
+"Allah adalah sebaik-baik pembuat rencana."
+<p class="small">Keep going, keep praying, and trust His timing.</p>
+</div>
+<h2>♡ Countdown UTBK 2027</h2>
+<div class="countdown" id="countdown"></div>
+<p style="text-align:center">Menuju 20 April 2027</p>
+<div class="grid">
+<div class="card"><h3>Today's Questions</h3><div id="homeQuestions">0 / 200</div></div>
+<div class="card"><h3>Study Streak</h3><div id="streak">0 hari</div></div>
+<div class="card"><h3>Study Hours</h3><div id="homeHours">0 jam</div></div>
+<div class="card"><h3>Daily Motivation</h3><div id="motivation"></div></div>
+</div>
+</section>
+
+<section id="dream">
+<h2>♡ My Dream Board</h2>
+<p>Hanya tiga foto impianmu. Kamu bisa menggantinya kapan saja.</p>
+<div class="grid" id="dreamGrid"></div>
+</section>
+
+<section id="planner">
+<h2>♡ Weekly Study Planner</h2>
+<div id="weekly"></div>
+<h3>Daily Study Checklist</h3>
+<div id="dailyTasks"></div>
+</section>
+
+<section id="questions">
+<h2>♡ 200 Questions Tracker</h2>
+<p>Target Senin–Sabtu: minimal 200 soal per hari.</p>
+<div id="questionInputs"></div>
+<h3 id="totalQuestions">Total: 0 / 200</h3>
+<div class="progress"><div class="bar" id="questionBar"></div></div>
+<p class="small">Minggu adalah hari fleksibel: istirahat, tryout, evaluasi, atau belajar biasa.</p>
+</section>
+
+<section id="timer">
+<h2>♡ Study Timer / Pomodoro</h2>
+<div class="countdown" id="timerDisplay">25:00</div>
+<div style="text-align:center">
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()">Pause</button>
+<button onclick="resetTimer()">Reset</button>
+<button onclick="setTimer(50)">50 Minutes</button>
+<button onclick="setTimer(25)">25 Minutes</button>
+</div>
+</section>
+
+<section id="tryout">
+<h2>♡ Tryout Tracker</h2>
+<div class="grid">
+<div><label>Tanggal</label><br><input type="date" id="tryDate"></div>
+<div><label>Nilai total</label><br><input type="number" id="tryScore" placeholder="Nilai"></div>
+</div>
+<p><textarea id="tryNote" rows="2" placeholder="Catatan hasil tryout..."></textarea></p>
+<button onclick="addTryout()">Simpan Tryout</button>
+<div id="tryoutList"></div>
+<canvas id="scoreChart" width="600" height="230" style="width:100%;max-width:600px"></canvas>
+</section>
+
+<section id="mistakes">
+<h2>♡ Mistake Notebook</h2>
+<div class="grid">
+<div><label>Subtes</label><br><select id="mistakeSubject"></select></div>
+<div><label>Topik</label><br><input id="mistakeTopic" placeholder="Topik soal"></div>
+</div>
+<p><textarea id="mistakeReason" rows="2" placeholder="Mengapa jawabanku salah?"></textarea></p>
+<p><textarea id="mistakeSolution" rows="2" placeholder="Pembahasan dan cara yang benar..."></textarea></p>
+<button onclick="addMistake()">Simpan Kesalahan</button>
+<div id="mistakeList"></div>
+</section>
+
+<section id="analytics">
+<h2>♡ Subject Analytics</h2>
+<div id="analyticsList"></div>
+</section>
+
+<section id="journal">
+<h2>♡ Daily Journal</h2>
+<textarea id="journalText" rows="5" placeholder="Apa yang aku pelajari hari ini?"></textarea>
+<button onclick="saveJournal()">Save Journal</button>
+<div id="journalStatus"></div>
+</section>
+
+<section id="achievements">
+<h2>♡ Achievement Collection</h2>
+<div id="badges" class="grid"></div>
+</section>
+
+<section id="reports">
+<h2>♡ Weekly Report</h2>
+<div id="weeklyReport"></div>
+<h3>Study Archive</h3>
+<div id="archive"></div>
+</section>
+
+<section id="reminders">
+<h2>♡ Daily Reminders</h2>
+<div id="reminderList"></div>
+<button onclick="enableNotifications()">Aktifkan Notifikasi</button>
+<p class="small">Pengingat browser memerlukan izin notifikasi. Halaman harus terbuka agar pengingat sederhana ini berjalan.</p>
+</section>
+
+<section id="settings">
+<h2>♡ Settings & Backup</h2>
+<p>Target soal harian:</p>
+<input type="number" id="targetSetting" value="200" min="1">
+<button onclick="saveTarget()">Simpan Target</button>
+<hr>
+<h3>Backup Data</h3>
+<button onclick="exportBackup()">Export Backup</button>
+<p><input type="file" id="backupFile" accept=".json"></p>
+<button onclick="importBackup()">Import Backup</button>
+<button onclick="clearData()">Reset Semua Data</button>
+<p class="small">Simpan backup secara berkala agar data bisa dipulihkan.</p>
+</section>
+
+</main>
+
+<footer>
+Made with hope, prayers, and dreams ♡<br>
+Future Geologist — ITB
+</footer>
+
+<script>
+const subjects=["PU","PK","PM","PPU","PBM","LBE","Literasi Ilmu Pengetahuan"];
+const schedule={
+Senin:["PU","PK"],
+Selasa:["PM","PK"],
+Rabu:["LBE","PBM"],
+Kamis:["Literasi Ilmu Pengetahuan","LBE"],
+Jumat:["PU","PM"],
+Sabtu:["PU","PM","LBE"],
+Minggu:["PK","Literasi Ilmu Pengetahuan","PPU","PBM"]
+};
+const routines=[
+"Fundamental learning",
+"Latihan buku Wangsit",
+"Evaluasi dan pembahasan soal"
+];
+const reminders=[
+["07:00","Fundamental learning"],
+["10:00","Latihan buku Wangsit"],
+["13:00","Cek progres 200 soal"],
+["16:00","Evaluasi latihan soal"],
+["20:00","Daily recap"]
+];
+const motivations=[
+"Sedikit demi sedikit, lama-lama menjadi bukit ♡",
+"Jangan lupa berdoa dan berusaha!",
+"Your future is built by what you do today.",
+"Allah tahu waktu terbaik untuk setiap perjuangan.",
+"Keep going. You are making progress!"
+];
+const KEY="avrilUTBKFull";
+function getData(){
+try{return JSON.parse(localStorage.getItem(KEY))||{}}
+catch(e){return {}}
+}
+function setData(d){localStorage.setItem(KEY,JSON.stringify(d))}
+function dateKey(d=new Date()){
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dayName(){return ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][new Date().getDay()]}
+function today(){return dateKey()}
+function renderCountdown(){
+const diff=new Date("2027-04-20T00:00:00")-new Date();
+if(diff<=0){document.getElementById("countdown").textContent="Semangat UTBK! ♡";return}
+const days=Math.floor(diff/86400000);
+const hours=Math.floor(diff/3600000)%24;
+const mins=Math.floor(diff/60000)%60;
+const secs=Math.floor(diff/1000)%60;
+document.getElementById("countdown").textContent=
+`${days} Hari ${hours} Jam ${mins} Menit ${secs} Detik`;
+}
+setInterval(renderCountdown,1000);renderCountdown();
+
+function renderWeekly(){
+const box=document.getElementById("weekly");
+box.innerHTML="";
+Object.entries(schedule).forEach(([day,items])=>{
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML=`<b>${day}</b><br>${items.join(" + ")}`;
+box.appendChild(div);
+});
+}
+renderWeekly();
+
+function renderTasks(){
+const d=getData();d.tasks=d.tasks||{};
+const key=today();
+d.tasks[key]=d.tasks[key]||{};
+const box=document.getElementById("dailyTasks");box.innerHTML="";
+routines.forEach((task,i)=>{
+const label=document.createElement("label");
+label.style.display="block";label.style.margin="12px";
+const c=document.createElement("input");c.type="checkbox";
+c.checked=!!d.tasks[key][i];
+c.onchange=()=>{d.tasks[key][i]=c.checked;setData(d);renderBadges()};
+label.append(c," ",task);box.appendChild(label);
+});
+setData(d);
+}
+renderTasks();
+
+function renderQuestions(){
+const d=getData();d.questions=d.questions||{};
+const key=today();d.questions[key]=d.questions[key]||{};
+const box=document.getElementById("questionInputs");box.innerHTML="";
+let total=0;
+subjects.forEach(s=>{
+const v=Number(d.questions[key][s]||0);total+=v;
+const div=document.createElement("div");div.className="card";
+const label=document.createElement("label");label.textContent=s;
+const input=document.createElement("input");
+input.type="number";input.min="0";input.value=v;
+input.style.marginLeft="12px";
+input.onchange=()=>{
+d.questions[key][s]=Math.max(0,Number(input.value)||0);
+setData(d);renderQuestions();renderAnalytics();renderBadges();
+};
+div.append(label,input);box.appendChild(div);
+});
+document.getElementById("totalQuestions").textContent=`Total: ${total} / ${d.target||200}`;
+document.getElementById("homeQuestions").textContent=`${total} / ${d.target||200}`;
+document.getElementById("questionBar").style.width=Math.min(100,total/(d.target||200)*100)+"%";
+}
+renderQuestions();
+
+function renderDreamBoard(){
+const names=["ITB Campus","Teknik Geologi","My Photo"];
+const box=document.getElementById("dreamGrid");box.innerHTML="";
+names.forEach((name,i)=>{
+const div=document.createElement("div");div.className="photo-box card";
+const img=document.createElement("img");img.className="photo";img.alt=name;
+const title=document.createElement("h3");title.textContent=name;
+const input=document.createElement("input");input.type="file";input.accept="image/*";
+const d=getData();
+if(d.photos&&d.photos[i])img.src=d.photos[i];
+input.onchange=()=>{
+const file=input.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+const data=getData();data.photos=data.photos||{};
+data.photos[i]=reader.result;setData(data);renderDreamBoard();
+};
+reader.readAsDataURL(file);
+};
+div.append(img,title,input);box.appendChild(div);
+});
+}
+renderDreamBoard();
+
+let timerSeconds=1500,timerInterval=null;
+function showTimer(){
+document.getElementById("timerDisplay").textContent=
+String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+
+String(timerSeconds%60).padStart(2,"0");
+}
+function setTimer(n){pauseTimer();timerSeconds=n*60;showTimer()}
+function startTimer(){
+if(timerInterval)return;
+timerInterval=setInterval(()=>{
+if(timerSeconds>0){timerSeconds--;showTimer()}
+else{pauseTimer();alert("Sesi fokus selesai! ♡")}
+},1000);
+}
+function pauseTimer(){clearInterval(timerInterval);timerInterval=null}
+function resetTimer(){setTimer(25)}
+showTimer();
+
+function addTryout(){
+const d=getData();d.tryouts=d.tryouts||[];
+const score=Number(document.getElementById("tryScore").value);
+if(!Number.isFinite(score)||!document.getElementById("tryDate").value)return alert("Isi tanggal dan nilai dulu.");
+d.tryouts.push({
+date:document.getElementById("tryDate").value,
+score,
+note:document.getElementById("tryNote").value
+});
+setData(d);renderTryouts();
+}
+function renderTryouts(){
+const list=document.getElementById("tryoutList");list.innerHTML="";
+const arr=getData().tryouts||[];
+arr.forEach((t,i)=>{
+const div=document.createElement("div");div.className="card";
+div.textContent=`${t.date} — Nilai ${t.score} — ${t.note}`;
+list.appendChild(div);
+});
+const canvas=document.getElementById("scoreChart");
+const ctx=canvas.getContext("2d");ctx.clearRect(0,0,600,230);
+if(!arr.length)return;
+const max=Math.max(100,...arr.map(t=>t.score));
+ctx.beginPath();
+arr.forEach((t,i)=>{
+const x=30+i*540/Math.max(1,arr.length-1);
+const y=200-t.score/max*170;
+if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ctx.fillText(String(t.score),x,y-8);
+});
+ctx.strokeStyle="#438fd0";ctx.lineWidth=3;ctx.stroke();
+}
+renderTryouts();
+
+function addMistake(){
+const d=getData();d.mistakes=d.mistakes||[];
+const topic=document.getElementById("mistakeTopic").value.trim();
+if(!topic)return alert("Isi topik dulu.");
+d.mistakes.push({
+subject:document.getElementById("mistakeSubject").value,
+topic,
+reason:document.getElementById("mistakeReason").value,
+solution:document.getElementById("mistakeSolution").value,
+reviewed:false
+});
+setData(d);renderMistakes();
+}
+function renderMistakes(){
+const select=document.getElementById("mistakeSubject");
+select.innerHTML="";
+subjects.forEach(s=>{const o=document.createElement("option");o.textContent=s;select.append(o)});
+const list=document.getElementById("mistakeList");list.innerHTML="";
+(getData().mistakes||[]).forEach((m,i)=>{
+const div=document.createElement("div");div.className="card";
+const title=document.createElement("b");title.textContent=m.subject+" — "+m.topic;
+const p=document.createElement("p");p.textContent="Alasan: "+m.reason;
+const sol=document.createElement("p");sol.textContent="Pembahasan: "+m.solution;
+const btn=document.createElement("button");
+btn.textContent=m.reviewed?"Sudah direview":"Tandai sudah direview";
+btn.onclick=()=>{
+const d=getData();d.mistakes[i].reviewed=!d.mistakes[i].reviewed;
+setData(d);renderMistakes();
+};
+div.append(title,p,sol,btn);list.append(div);
+});
+}
+renderMistakes();
+
+function renderAnalytics(){
+const d=getData();const q=d.questions||{};
+const totals={};subjects.forEach(s=>totals[s]=0);
+Object.values(q).forEach(day=>subjects.forEach(s=>totals[s]+=Number(day[s]||0)));
+const box=document.getElementById("analyticsList");box.innerHTML="";
+subjects.forEach(s=>{
+const div=document.createElement("div");div.className="card";
+div.textContent=s+": "+totals[s]+" soal tercatat";
+box.append(div);
+});
+}
+renderAnalytics();
+
+function saveJournal(){
+const d=getData();d.journals=d.journals||{};
+d.journals[today()]=document.getElementById("journalText").value;
+setData(d);document.getElementById("journalStatus").textContent="Journal tersimpan ♡";
+}
+function loadJournal(){
+document.getElementById("journalText").value=(getData().journals||{})[today()]||"";
+}
+loadJournal();
+
+function renderBadges(){
+const d=getData();const q=d.questions||{};
+const todayTotal=Object.values(q[today()]||{}).reduce((a,b)=>a+Number(b||0),0);
+const items=[
+["🌱","First Step",todayTotal>0],
+["📚","200 Questions",todayTotal>=200],
+["📝","Mistake Reviewer",(d.mistakes||[]).some(m=>m.reviewed)],
+["🏆","Tryout Taker",(d.tryouts||[]).length>0],
+["💙","Journal Writer",!!((d.journals||{})[today()])]
+];
+const box=document.getElementById("badges");box.innerHTML="";
+items.forEach(([emoji,name,earned])=>{
+const div=document.createElement("div");div.className="card";
+div.textContent=emoji+" "+name+" — "+(earned?"Unlocked!":"Locked");
+box.append(div);
+});
+}
+renderBadges();
+
+function renderReports(){
+const d=getData();const q=d.questions||{};
+let total=0;
+Object.values(q).forEach(day=>Object.values(day).forEach(n=>total+=Number(n||0)));
+document.getElementById("weeklyReport").textContent=
+"Total seluruh soal tercatat: "+total;
+const archive=document.getElementById("archive");archive.innerHTML="";
+Object.entries(q).sort().reverse().forEach(([date,day])=>{
+const n=Object.values(day).reduce((a,b)=>a+Number(b||0),0);
+const div=document.createElement("div");div.className="card";
+div.textContent=date+" — "+n+" soal";
+archive.append(div);
+});
+}
+renderReports();
+
+function renderReminders(){
+const box=document.getElementById("reminderList");
+reminders.forEach(([time,label])=>{
+const div=document.createElement("div");div.className="card";
+div.textContent=time+" — "+label;
+box.append(div);
+});
+}
+renderReminders();
+
+function enableNotifications(){
+if(!("Notification" in window))return alert("Browser tidak mendukung notifikasi.");
+Notification.requestPermission().then(p=>{
+alert(p==="granted"?"Notifikasi diizinkan ♡":"Izin belum diberikan.");
+});
+}
+function checkReminders(){
+if(!("Notification" in window)||Notification.permission!=="granted")return;
+const now=new Date();
+const time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+reminders.forEach(([t,label])=>{
+const k="rem-"+today()+"-"+t;
+if(time===t&&!localStorage.getItem(k)){
+new Notification("UTBK Journey ♡",{body:label+" — semangat belajar!"});
+localStorage.setItem(k,"1");
+}
+});
+}
+setInterval(checkReminders,15000);
+
+function saveTarget(){
+const d=getData();d.target=Math.max(1,Number(document.getElementById("targetSetting").value)||200);
+setData(d);renderQuestions();
+}
+document.getElementById("targetSetting").value=getData().target||200;
+
+function exportBackup(){
+const blob=new Blob([JSON.stringify(getData(),null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download="avril-utbk-backup.json";
+a.click();URL.revokeObjectURL(url);
+}
+function importBackup(){
+const file=document.getElementById("backupFile").files[0];
+if(!file)return alert("Pilih file backup dulu.");
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const d=JSON.parse(reader.result);setData(d);location.reload();
+}catch(e){alert("File backup tidak valid.")}
+};
+reader.readAsText(file);
+}
+function clearData(){
+if(confirm("Yakin ingin menghapus semua data? Pastikan sudah backup!")){
+localStorage.removeItem(KEY);location.reload();
+}
+}
+
+const motivation=motivations[new Date().getDate()%motivations.length];
+document.getElementById("motivation").textContent=motivation;
+document.getElementById("homeHours").textContent=
+((getData().studyMinutes||0)/60).toFixed(1)+" jam";
+</script>
+</body>
+</html>
