@@ -6,6 +6,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Avril's UTBK Journey ♡</title>
 <style>
+ 
+/* SCROLL ANIMATION */
+.reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+
+.reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* FLOATING DECORATIONS */
+@keyframes floating {
+  0%,100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-13px) rotate(5deg); }
+}
+
+@keyframes sparkle {
+  0%,100% { opacity:.4; transform:scale(.8); }
+  50% { opacity:1; transform:scale(1.2); }
+}
+
+@keyframes appear {
+  from {opacity:0;transform:scale(.95);}
+  to {opacity:1;transform:scale(1);}
+}
+
+section {
+  animation: appear .7s ease both;
+}
+
+.photo {
+  transition: transform .35s ease;
+}
+
+.photo:hover {
+  transform: rotate(-3deg) scale(1.03);
+}
+
+/* POLKADOT BACKGROUND */
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  background-image:
+    radial-gradient(#9bcfff 2px,transparent 2.5px);
+  background-size:28px 28px;
+  opacity:.35;
+}
+
+/* DECORATIVE STARS */
+.decor {
+  position:fixed;
+  z-index:10;
+  pointer-events:none;
+  animation:floating 4s ease-in-out infinite;
+  font-size:25px;
+}
+
+.star1 {top:20%;left:3%;}
+.star2 {top:60%;right:3%;animation-delay:1s;}
+.star3 {top:85%;left:5%;animation-delay:2s;}
+ 
 :root {
   --baby:#eaf6ff;
   --sky:#9bd2ff;
@@ -577,5 +644,24 @@ document.getElementById("motivation").textContent=motivation;
 document.getElementById("homeHours").textContent=
 ((getData().studyMinutes||0)/60).toFixed(1)+" jam";
 </script>
+  
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("show");
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll("section, .card").forEach(el => {
+  el.classList.add("reveal");
+  revealObserver.observe(el);
+});
+
 </body>
+  
+<div class="decor star1">✧</div>
+<div class="decor star2">☆</div>
+<div class="decor star3">♡</div>
+
 </html>
