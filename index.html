@@ -132,6 +132,63 @@ th{color:#8298ae}
  .calendar{gap:3px}
  .cal-day{min-height:52px;padding:4px}
 }
+ /* DARK MODE */
+body.dark {
+ --blue:#78baff;
+ --deep:#a9d4ff;
+ --sky:#233d59;
+ --pale:#17283b;
+ --pink:#50394d;
+ --purple:#393653;
+ --yellow:#50472e;
+ --ink:#e5effb;
+ --muted:#a0b4cb;
+ --white:#1c3047;
+ background:#101d2d;
+ color:#e5effb;
+}
+
+body.dark .sidebar,
+body.dark .card,
+body.dark .date-chip {
+ background:#1b2d42;
+ color:#e5effb;
+ border-color:#30445b;
+}
+
+body.dark .nav {color:#b4c8dd}
+body.dark .nav:hover,
+body.dark .nav.active {
+ background:#294767;
+ color:#fff;
+}
+
+body.dark .hero {
+ background:linear-gradient(120deg,#203e5c,#343452,#50394d);
+}
+
+body.dark .hero h2,
+body.dark .hero p,
+body.dark .quote {color:#e5effb}
+
+body.dark input,
+body.dark textarea,
+body.dark select {
+ background:#253b53;
+ color:#fff;
+ border-color:#405875;
+}
+
+body.dark .progress {background:#34485e}
+body.dark .task {border-color:#35495e}
+body.dark .cal-day {background:#25394f}
+body.dark .cal-day.today {background:#31577b}
+body.dark .stop {background:#25394f}
+body.dark .badge-item {background:#263c55;border-color:#405875}
+body.dark .sidebar-note {background:linear-gradient(135deg,#294767,#50394d)}
+body.dark .polaroid {background:#e9edf5;color:#29415e}
+body.dark .table-wrap th,
+body.dark td {border-color:#35495e}
 </style>
 </head>
 <body>
@@ -160,6 +217,9 @@ th{color:#8298ae}
  <header class="topbar">
   <div><div class="eyebrow">YOUR LITTLE STEPS MATTER ✨</div><h1 class="page-title" id="pageTitle">Welcome back!</h1></div>
   <div class="date-chip" id="todayDate"></div>
+  <button class="btn soft" id="themeToggle" onclick="toggleTheme()">
+🌙 Dark Mode
+</button>
  </header>
 
 <section class="page active" id="home">
@@ -389,6 +449,25 @@ function checkReminder(){if(!data.reminders||!('Notification'in window)||Notific
 document.getElementById('todayDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 document.getElementById('tryDate').value=today();
 initInputs();renderAll();updateTimer();setInterval(checkReminder,30000);
+function applyTheme(theme) {
+  document.body.classList.toggle('dark', theme === 'dark');
+
+  const button = document.getElementById('themeToggle');
+
+  if (button) {
+    button.textContent =
+      theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+  }
+
+  localStorage.setItem('dreamTrackerTheme', theme);
+}
+
+function toggleTheme() {
+  const isDark = document.body.classList.contains('dark');
+  applyTheme(isDark ? 'light' : 'dark');
+}
+
+applyTheme(localStorage.getItem('dreamTrackerTheme') || 'light'); 
 </script>
 </body>
 </html>
