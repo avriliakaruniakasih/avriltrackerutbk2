@@ -132,63 +132,6 @@ th{color:#8298ae}
  .calendar{gap:3px}
  .cal-day{min-height:52px;padding:4px}
 }
- /* DARK MODE */
-body.dark {
- --blue:#78baff;
- --deep:#a9d4ff;
- --sky:#233d59;
- --pale:#17283b;
- --pink:#50394d;
- --purple:#393653;
- --yellow:#50472e;
- --ink:#e5effb;
- --muted:#a0b4cb;
- --white:#1c3047;
- background:#101d2d;
- color:#e5effb;
-}
-
-body.dark .sidebar,
-body.dark .card,
-body.dark .date-chip {
- background:#1b2d42;
- color:#e5effb;
- border-color:#30445b;
-}
-
-body.dark .nav {color:#b4c8dd}
-body.dark .nav:hover,
-body.dark .nav.active {
- background:#294767;
- color:#fff;
-}
-
-body.dark .hero {
- background:linear-gradient(120deg,#203e5c,#343452,#50394d);
-}
-
-body.dark .hero h2,
-body.dark .hero p,
-body.dark .quote {color:#e5effb}
-
-body.dark input,
-body.dark textarea,
-body.dark select {
- background:#253b53;
- color:#fff;
- border-color:#405875;
-}
-
-body.dark .progress {background:#34485e}
-body.dark .task {border-color:#35495e}
-body.dark .cal-day {background:#25394f}
-body.dark .cal-day.today {background:#31577b}
-body.dark .stop {background:#25394f}
-body.dark .badge-item {background:#263c55;border-color:#405875}
-body.dark .sidebar-note {background:linear-gradient(135deg,#294767,#50394d)}
-body.dark .polaroid {background:#e9edf5;color:#29415e}
-body.dark .table-wrap th,
-body.dark td {border-color:#35495e}
 </style>
 </head>
 <body>
@@ -217,15 +160,13 @@ body.dark td {border-color:#35495e}
  <header class="topbar">
   <div><div class="eyebrow">YOUR LITTLE STEPS MATTER ✨</div><h1 class="page-title" id="pageTitle">Welcome back!</h1></div>
   <div class="date-chip" id="todayDate"></div>
-  <button class="btn soft" id="themeToggle" onclick="toggleTheme()">
-🌙 Dark Mode
-</button>
+  <button class="btn soft" id="themeToggle" onclick="toggleTheme()">🌙 Dark Mode</button>
  </header>
 
 <section class="page active" id="home">
  <div class="hero">
   <div class="eyebrow">A LITTLE PROGRESS EVERY DAY</div>
-  <h2>One step closer to ITB! 💙</h2>
+  <h2>One step closer to ITB! 🩷</h2>
   <p>Perjalanan menuju Teknik Geologi ITB dimulai dari usaha kecil yang kamu lakukan hari ini. Tetap konsisten, berdoa, dan percaya proses.</p>
   <div class="quote">“Allah adalah sebaik-baik pembuat rencana.”</div>
   <div class="muted" style="margin-top:5px">Keep going, keep praying, and trust His timing.</div>
@@ -240,9 +181,7 @@ body.dark td {border-color:#35495e}
    <div class="progress"><div id="homeProgress"></div></div>
    <div class="btn-row"><button class="btn" onclick="showPage('questions')">Update soal +</button><button class="btn soft" onclick="showPage('planner')">Lihat planner</button></div>
   </div>
-  <div class="card span-5">
-   <h3>🎯 Daily Missions</h3><div id="homeMissions"></div>
-  </div>
+  <div class="card span-5"><h3>🎯 Daily Missions</h3><div id="homeMissions"></div></div>
   <div class="card span-6">
    <h3>📖 Today's Study Routine</h3>
    <div class="task"><span>🌱</span><span class="task-text">Fundamental learning</span></div>
@@ -257,6 +196,464 @@ body.dark td {border-color:#35495e}
   </div>
  </div>
 </section>
+
+const subjects=['PU','PK','PM','PPU','PBM','LBE','Literasi Ilmu Pengetahuan'];
+const names=['Penalaran Umum','Pengetahuan Kuantitatif','Penalaran Matematika','Pengetahuan dan Pemahaman Umum','Pemahaman Bacaan dan Menulis','Literasi Bahasa Inggris','Literasi Ilmu Pengetahuan'];
+
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dateOffset=(n)=>{let d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fresh=()=>({target:200,days:{},tryouts:[],mistakes:[],journals:{},routines:{},weeklyNote:'',xp:0,awards:[],photos:[],reminders:true});
+
+let data;
+try{data=JSON.parse(localStorage.getItem('dreamTrackerData'))||fresh()}catch(e){data=fresh()}
+
+function persist(){localStorage.setItem('dreamTrackerData',JSON.stringify(data))}
+function dayData(date=today()){if(!data.days[date])data.days[date]={counts:{},xpAwarded:false};return data.days[date]}
+function totalQuestions(date=today()){return Object.values(dayData(date).counts).reduce((a,b)=>a+(Number(b)||0),0)}
+
+function notify(msg){
+ let t=document.createElement('div');
+ t.className='toast';
+ t.textContent=msg;
+ document.getElementById('toastArea').append(t);
+ setTimeout(()=>t.remove(),2500);
+}
+
+function award(id,xp){
+ if(!data.awards.includes(id)){
+  data.awards.push(id);
+  data.xp+=xp;
+  persist();
+  notify('✨ Achievement unlocked! +'+xp+' XP');
+  confetti();
+ }
+}
+
+function confetti(){
+ for(let i=0;i<18;i++){
+  let s=document.createElement('span');
+  s.className='sparkle';
+  s.textContent=['✦','★','🩷','✧'][i%4];
+  s.style.left=Math.random()*100+'vw';
+  s.style.top='10px';
+  document.body.append(s);
+  setTimeout(()=>s.remove(),1300);
+ }
+}
+
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ let b=document.querySelector('.nav[data-page="'+id+'"]');
+ document.getElementById('pageTitle').textContent=b?b.textContent.trim():'Welcome back!';
+ renderAll();
+ window.scrollTo(0,0);
+}
+
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+
+function initInputs(){
+ let a=document.getElementById('subjectInputs');
+ a.innerHTML='';
+ subjects.forEach((s,i)=>{
+  let c=document.createElement('div');
+  c.className='card span-4';
+  c.innerHTML='<h3>'+s+'</h3><div class="muted">'+names[i]+'</div><div class="field"><label>Jumlah soal hari ini</label><input type="number" min="0" max="999" id="count'+i+'" value="0"></div><button class="btn soft small" onclick="saveCount('+i+')">Save progress</button>';
+  a.append(c);
+ });
+ ['quickSubject','mistakeSubject'].forEach(id=>{
+  document.getElementById(id).innerHTML=subjects.map((s,i)=>'<option value="'+i+'">'+s+' — '+names[i]+'</option>').join('');
+ });
+}
+
+function saveCount(i){
+ let v=Math.max(0,Number(document.getElementById('count'+i).value)||0);
+ dayData().counts[i]=v;
+ persist();
+ checkQuestionAchievements();
+ renderAll();
+ notify('Progress soal tersimpan!');
+}
+
+function quickAdd(){
+ let i=Number(document.getElementById('quickSubject').value);
+ let v=Number(document.getElementById('quickAmount').value);
+ if(!v||v<1)return notify('Masukkan jumlah soal dulu ya.');
+ dayData().counts[i]=(Number(dayData().counts[i])||0)+v;
+ persist();
+ document.getElementById('quickAmount').value='';
+ checkQuestionAchievements();
+ renderAll();
+ notify('Berhasil menambahkan soal!');
+}
+
+function checkQuestionAchievements(){
+ let t=totalQuestions();
+ if(t>=data.target){award('target-'+today(),30);confetti()}
+ if(t>=1)award('first-question',10);
+ if(t>=100)award('hundred-'+today(),15);
+}
+
+function saveRoutine(i,v){
+ let k=today();
+ if(!data.routines[k])data.routines[k]=[false,false,false];
+ data.routines[k][i]=v;
+ if(v)award('routine-'+k+'-'+i,10);
+ persist();
+ renderHome();
+}
+
+function saveNote(){
+ data.weeklyNote=document.getElementById('weeklyNote').value;
+ persist();
+ notify('Catatan tersimpan!');
+}
+
+function renderQuestions(){
+ let d=dayData();
+ subjects.forEach((s,i)=>{
+  let el=document.getElementById('count'+i);
+  if(el)el.value=d.counts[i]||0;
+ });
+ let t=totalQuestions(),target=data.target;
+ document.getElementById('questionTotal').textContent=t+' / '+target;
+ document.getElementById('questionLeft').textContent=Math.max(0,target-t);
+ document.getElementById('questionProgress').style.width=Math.min(100,t/target*100)+'%';
+}
+
+function renderHome(){
+ let t=totalQuestions(),target=data.target;
+ document.getElementById('homeQuestions').textContent=t+'/'+target;
+ document.getElementById('homeProgress').style.width=Math.min(100,t/target*100)+'%';
+ document.getElementById('progressCaption').textContent=t>=target?'Target hari ini tercapai. Proud of your effort!':(target-t)+' soal lagi menuju target hari ini.';
+ document.getElementById('xpTotal').textContent=data.xp;
+ let level=Math.floor(data.xp/100)+1;
+ document.getElementById('levelText').textContent='Level '+level+' · '+(level<3?'Beginner':level<6?'Explorer':'Achiever');
+ document.getElementById('streak').textContent=calcStreak();
+ let days=Math.ceil((new Date('2027-04-20T00:00:00')-new Date())/86400000);
+ document.getElementById('countdown').textContent=Math.max(0,days);
+ let r=data.routines[today()]||[false,false,false];
+ let labels=['Fundamental learning','Wangsit book practice','Evaluate practice questions'];
+ document.getElementById('homeMissions').innerHTML=labels.map((x,i)=>'<label class="task '+(r[i]?'done':'')+'"><input type="checkbox" '+(r[i]?'checked':'')+' onchange="saveRoutine('+i+',this.checked)"><span class="task-text">'+x+'</span></label>').join('');
+}
+
+function calcStreak(){
+ let n=0,d=new Date();
+ for(let i=0;i<370;i++){
+  let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  let active=totalQuestions(k)>0||(data.routines[k]||[]).some(Boolean);
+  if(active)n++;
+  else if(i>0)break;
+  d.setDate(d.getDate()-1);
+ }
+ return n;
+}
+
+function renderPlanner(){
+ let r=data.routines[today()]||[false,false,false];
+ r.forEach((v,i)=>{
+  let el=document.getElementById('routine'+i);
+  if(el)el.checked=v;
+ });
+ document.getElementById('weeklyNote').value=data.weeklyNote||'';
+}
+
+let calDate=new Date();
+
+function changeMonth(n){
+ calDate.setMonth(calDate.getMonth()+n);
+ renderCalendar();
+}
+
+function renderCalendar(){
+ let y=calDate.getFullYear(),m=calDate.getMonth();
+ document.getElementById('monthTitle').textContent=calDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ let first=new Date(y,m,1).getDay();
+ let days=new Date(y,m+1,0).getDate();
+ let g=document.getElementById('calendarGrid');
+ g.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="cal-head">'+x+'</div>').join('');
+ for(let i=0;i<first;i++)g.innerHTML+='<div></div>';
+ for(let d=1;d<=days;d++){
+  let k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  let active=totalQuestions(k)>0||(data.routines[k]||[]).some(Boolean);
+  g.innerHTML+='<div class="cal-day '+(k===today()?'today ':'')+(active?'has-data':'')+'" onclick="calendarSelect(\''+k+'\')">'+d+'</div>';
+ }
+}
+
+function calendarSelect(k){
+ document.getElementById('calendarDetail').innerHTML='<b>'+k+'</b><p class="muted">Total soal: '+totalQuestions(k)+'</p>'+subjects.map((s,i)=>'<span>'+s+': '+(dayData(k).counts[i]||0)+' · </span>').join('');
+}
+
+function addTryout(){
+ let score=Number(document.getElementById('tryScore').value);
+ if(!Number.isFinite(score)||score<0)return notify('Masukkan skor yang valid.');
+ data.tryouts.push({date:document.getElementById('tryDate').value||today(),score,name:document.getElementById('tryName').value||'Tryout'});
+ data.xp+=20;
+ persist();
+ renderAll();
+ notify('Tryout tersimpan! +20 XP');
+}
+
+function renderTryouts(){
+ let rows=document.getElementById('tryoutRows');
+ rows.innerHTML=data.tryouts.length?data.tryouts.slice().reverse().map((x,i)=>'<tr><td>'+x.date+'</td><td>'+escapeHtml(x.name)+'</td><td><b>'+x.score+'</b></td><td><button class="btn pink small" onclick="deleteTryout('+(data.tryouts.length-1-i)+')">Delete</button></td></tr>').join(''):'<tr><td colspan="4" class="empty">Belum ada hasil tryout.</td></tr>';
+ let max=Math.max(1,...data.tryouts.map(x=>x.score));
+ document.getElementById('tryoutChart').innerHTML=data.tryouts.length?data.tryouts.map(x=>'<div class="subject-line"><span>'+escapeHtml(x.name)+'</span><div class="progress"><div style="width:'+x.score/max*100+'%"></div></div><b>'+x.score+'</b></div>').join(''):'<div class="empty">Grafik akan muncul setelah kamu mencatat tryout.</div>';
+}
+
+function deleteTryout(i){
+ data.tryouts.splice(i,1);
+ persist();
+ renderAll();
+}
+
+function addMistake(){
+ let topic=document.getElementById('mistakeTopic').value.trim();
+ if(!topic)return notify('Isi topiknya dulu ya.');
+ data.mistakes.push({subject:Number(document.getElementById('mistakeSubject').value),topic,reason:document.getElementById('mistakeReason').value,solution:document.getElementById('mistakeSolution').value,done:false});
+ persist();
+ ['mistakeTopic','mistakeReason','mistakeSolution'].forEach(id=>document.getElementById(id).value='');
+ renderMistakes();
+ notify('Catatan kesalahan tersimpan!');
+}
+
+function renderMistakes(){
+ let el=document.getElementById('mistakeList');
+ el.innerHTML=data.mistakes.length?data.mistakes.map((x,i)=>'<div class="task"><input type="checkbox" '+(x.done?'checked':'')+' onchange="toggleMistake('+i+',this.checked)"><div style="flex:1"><b>'+escapeHtml(subjects[x.subject]+' · '+x.topic)+'</b><div class="muted">'+escapeHtml(x.reason)+'</div><details><summary class="muted">Lihat pembahasan</summary><p>'+escapeHtml(x.solution)+'</p></details></div><button class="btn pink small" onclick="deleteMistake('+i+')">×</button></div>').join(''):'<div class="empty">Belum ada catatan. Catat kesalahan agar bisa dipelajari lagi.</div>';
+}
+
+function toggleMistake(i,v){
+ data.mistakes[i].done=v;
+ if(v)award('mistake-'+i,5);
+ persist();
+ renderMistakes();
+}
+
+function deleteMistake(i){
+ data.mistakes.splice(i,1);
+ persist();
+ renderMistakes();
+}
+
+function saveJournal(){
+ data.journals[today()]={learn:journalLearn.value,hard:journalHard.value,thanks:journalThanks.value};
+ persist();
+ renderJournal();
+ notify('Journal tersimpan!');
+}
+
+function renderJournal(){
+ let x=data.journals[today()]||{};
+ journalLearn.value=x.learn||'';
+ journalHard.value=x.hard||'';
+ journalThanks.value=x.thanks||'';
+ let keys=Object.keys(data.journals).sort().reverse();
+ journalHistory.innerHTML=keys.length?keys.map(k=>'<div class="task"><div><b>'+k+'</b><div class="muted">'+escapeHtml(data.journals[k].learn||'No entry')+'</div></div></div>').join(''):'<div class="empty">Your journal entries will appear here.</div>';
+}
+
+let timerSeconds=1500,timerInterval=null;
+
+function updateTimer(){
+ document.getElementById('timer').textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0');
+}
+
+function setTimer(m){
+ pauseTimer();
+ timerSeconds=m*60;
+ updateTimer();
+}
+
+function startTimer(){
+ if(timerInterval)return;
+ timerInterval=setInterval(()=>{
+  if(timerSeconds>0){timerSeconds--;updateTimer()}
+  else{pauseTimer();notify('Sesi selesai! Waktunya evaluasi atau istirahat.')}
+ },1000);
+}
+
+function pauseTimer(){
+ clearInterval(timerInterval);
+ timerInterval=null;
+}
+
+function resetTimer(){
+ pauseTimer();
+ timerSeconds=1500;
+ updateTimer();
+}
+
+let audioCtx=null,osc=null;
+
+function toggleSound(){
+ let b=document.getElementById('soundButton');
+ if(osc){osc.stop();osc=null;b.textContent='▶ Play soft tone';return}
+ try{
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  osc=audioCtx.createOscillator();
+  let gain=audioCtx.createGain();
+  osc.type='sine';
+  osc.frequency.value=220;
+  gain.gain.value=.025;
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  b.textContent='■ Stop sound';
+ }catch(e){notify('Audio tidak tersedia di browser ini.')}
+}
+
+function savePhoto(i,input){
+ let f=input.files[0];
+ if(!f)return;
+ if(f.size>3*1024*1024)return notify('Pilih foto maksimal 3 MB.');
+ let reader=new FileReader();
+ reader.onload=()=>{
+  data.photos[i]=reader.result;
+  persist();
+  renderPhotos();
+  notify('Foto tersimpan di browser!');
+ };
+ reader.readAsDataURL(f);
+}
+
+function renderPhotos(){
+ data.photos.forEach((src,i)=>{
+  if(src)document.getElementById('photo'+i).innerHTML='<img src="'+src+'" alt="Dream board photo '+(i+1)+'">';
+ });
+}
+
+const badgeInfo=[
+ ['first-question','🌱','First Step','Mencatat soal pertama'],
+ ['hundred-'+today(),'💯','Halfway Hero','Mencapai 100 soal hari ini'],
+ ['target-'+today(),'🏅','Daily Goal','Mencapai target soal hari ini'],
+ ['routine-'+today()+'-0','📖','Foundation','Menyelesaikan fundamental'],
+ ['routine-'+today()+'-1','📘','Wangsit Star','Menyelesaikan Wangsit'],
+ ['routine-'+today()+'-2','🔍','Evaluator','Menyelesaikan evaluasi']
+];
+
+function renderReports(){
+ let total=Object.keys(data.days).reduce((a,k)=>a+totalQuestions(k),0);
+ reportQuestions.textContent=total;
+ reportXP.textContent=data.xp;
+ reportTryouts.textContent=data.tryouts.length;
+ analytics.innerHTML=subjects.map((s,i)=>{
+  let n=Object.values(data.days).reduce((a,d)=>a+(Number(d.counts[i])||0),0);
+  return '<div class="subject-line"><span>'+s+'</span><div class="progress"><div style="width:'+Math.min(100,n/Math.max(1,total)*100)+'%"></div></div><b>'+n+'</b></div>';
+ }).join('');
+ badges.innerHTML=badgeInfo.map(b=>'<div class="badge-item '+(data.awards.includes(b[0])?'':'locked')+'"><span class="emoji">'+b[1]+'</span><b>'+b[2]+'</b><div>'+b[3]+'</div></div>').join('');
+ let week=Array.from({length:7},(_,i)=>dateOffset(-i));
+ let sum=week.reduce((a,k)=>a+totalQuestions(k),0);
+ weeklyReport.innerHTML='<div class="big-number">'+sum+'</div><div class="muted">Total soal dalam 7 hari terakhir</div><div class="progress"><div style="width:'+Math.min(100,sum/(data.target*6)*100)+'%"></div></div><p class="muted">Hari aktif: '+week.filter(k=>totalQuestions(k)>0).length+' dari 7 hari.</p>';
+}
+
+function saveTarget(){
+ let n=Number(targetSetting.value);
+ if(n<1||n>1000)return notify('Target harus antara 1 dan 1000.');
+ data.target=n;
+ persist();
+ renderAll();
+ notify('Target diperbarui!');
+}
+
+function enableNotifications(){
+ if(!('Notification'in window))return notify('Browser ini tidak mendukung notifikasi.');
+ Notification.requestPermission().then(p=>notify(p==='granted'?'Izin notifikasi aktif.':'Izin notifikasi belum diberikan.'));
+}
+
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='utbk-dream-tracker-backup.json';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function importData(input){
+ let f=input.files[0];
+ if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+  try{
+   let v=JSON.parse(r.result);
+   if(!v.days||!Array.isArray(v.tryouts))throw Error();
+   data={...fresh(),...v};
+   persist();
+   renderAll();
+   notify('Backup berhasil diimpor!');
+  }catch(e){notify('File backup tidak valid.')}
+ };
+ r.readAsText(f);
+}
+
+function clearData(){
+ if(confirm('Yakin ingin menghapus semua progres belajar? Buat backup terlebih dahulu jika diperlukan.')){
+  localStorage.removeItem('dreamTrackerData');
+  data=fresh();
+  persist();
+  renderAll();
+  notify('Data belajar telah direset.');
+ }
+}
+
+function escapeHtml(s){
+ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderAll(){
+ renderHome();
+ renderQuestions();
+ renderPlanner();
+ renderCalendar();
+ renderTryouts();
+ renderMistakes();
+ renderJournal();
+ renderPhotos();
+ renderReports();
+ targetSetting.value=data.target;
+}
+
+function checkReminder(){
+ if(!data.reminders||!('Notification'in window)||Notification.permission!=='granted')return;
+ let h=new Date().getHours(),m=new Date().getMinutes();
+ let times={
+  7:'Fundamental learning 🌱',
+  10:'Wangsit practice 📘',
+  13:'Update progress 200 soal 📝',
+  16:'Evaluation time 🔍',
+  20:'Daily recap & journal 📔'
+ };
+ if(m===0&&times[h]){
+  let key=today()+'-'+h;
+  if(localStorage.getItem('reminder-'+key))return;
+  new Notification('UTBK Dream Tracker',{body:times[h]});
+  localStorage.setItem('reminder-'+key,'1');
+ }
+}
+
+document.getElementById('todayDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('tryDate').value=today();
+
+initInputs();
+renderAll();
+updateTimer();
+setInterval(checkReminder,30000);
+
+function applyTheme(theme){
+ document.body.classList.toggle('dark',theme==='dark');
+ const button=document.getElementById('themeToggle');
+ if(button)button.textContent=theme==='dark'?'☀️ Light Mode':'🌙 Dark Mode';
+ localStorage.setItem('dreamTrackerTheme',theme);
+}
+
+function toggleTheme(){
+ const isDark=document.body.classList.contains('dark');
+ applyTheme(isDark?'light':'dark');
+}
+
+applyTheme(localStorage.getItem('dreamTrackerTheme')||'light');
+</script>
+</body>
+</html>
 
 <section class="page" id="planner">
  <div class="section-head"><h2>📚 Study Planner</h2><span class="muted">Monday — Saturday</span></div>
@@ -341,14 +738,14 @@ body.dark td {border-color:#35495e}
 
 <section class="page" id="journey">
  <div class="section-head"><h2>🧭 Dream Journey Map</h2></div>
- <div class="hero"><h2>My destination: ITB 💙</h2><p>Setiap tahap adalah bagian dari perjalanan. Rayakan proses, bukan hanya hasil akhir.</p></div>
+ <div class="hero"><h2>My destination: ITB 🩷</h2><p>Setiap tahap adalah bagian dari perjalanan. Rayakan proses, bukan hanya hasil akhir.</p></div>
  <div class="card"><div class="journey">
   <div class="stop"><b>🌱 Start the journey</b><div class="muted">Membangun kebiasaan belajar dan mengenali materi.</div></div>
   <div class="stop"><b>📚 Build the foundation</b><div class="muted">Memahami konsep dasar semua subtes UTBK.</div></div>
   <div class="stop"><b>📝 Practice consistently</b><div class="muted">Latihan soal, Wangsit, dan evaluasi rutin.</div></div>
   <div class="stop"><b>📈 Improve your performance</b><div class="muted">Tryout, analisis hasil, dan memperbaiki kelemahan.</div></div>
   <div class="stop"><b>⛰️ UTBK 2027</b><div class="muted">Datang dengan persiapan dan doa terbaik.</div></div>
-  <div class="stop"><b>💙 Teknik Geologi — ITB</b><div class="muted">Keep believing in the journey.</div></div>
+  <div class="stop"><b>🩷 Teknik Geologi — ITB</b><div class="muted">Keep believing in the journey.</div></div>
  </div></div>
 </section>
 
@@ -383,91 +780,8 @@ body.dark td {border-color:#35495e}
   <div class="card span-12"><h3>🧹 Data</h3><p class="muted">Hapus data hanya jika memang ingin memulai dari awal. Pastikan sudah membuat backup.</p><button class="btn pink" onclick="clearData()">Reset all study data</button></div>
  </div>
 </section>
-<div class="footer">Made with hope, prayers & little blue stars ✦</div>
+<div class="footer">Made with hope, prayers & little pink stars ✧</div>
 </main>
 </div>
 <div id="toastArea"></div>
 <script>
-const subjects=['PU','PK','PM','PPU','PBM','LBE','Literasi Ilmu Pengetahuan'];
-const names=['Penalaran Umum','Pengetahuan Kuantitatif','Penalaran Matematika','Pengetahuan dan Pemahaman Umum','Pemahaman Bacaan dan Menulis','Literasi Bahasa Inggris','Literasi Ilmu Pengetahuan'];
-const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const dateOffset=(n)=>{let d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fresh=()=>({target:200,days:{},tryouts:[],mistakes:[],journals:{},routines:{},weeklyNote:'',xp:0,awards:[],photos:[],reminders:true});
-let data;
-try{data=JSON.parse(localStorage.getItem('dreamTrackerData'))||fresh()}catch(e){data=fresh()}
-function persist(){localStorage.setItem('dreamTrackerData',JSON.stringify(data));}
-function dayData(date=today()){if(!data.days[date])data.days[date]={counts:{},xpAwarded:false};return data.days[date]}
-function totalQuestions(date=today()){return Object.values(dayData(date).counts).reduce((a,b)=>a+(Number(b)||0),0)}
-function notify(msg){let t=document.createElement('div');t.className='toast';t.textContent=msg;document.getElementById('toastArea').append(t);setTimeout(()=>t.remove(),2500)}
-function award(id,xp){if(!data.awards.includes(id)){data.awards.push(id);data.xp+=xp;persist();notify('✨ Achievement unlocked! +'+xp+' XP');confetti()}}
-function confetti(){for(let i=0;i<18;i++){let s=document.createElement('span');s.className='sparkle';s.textContent=['✦','★','💙','✧'][i%4];s.style.left=Math.random()*100+'vw';s.style.top='10px';document.body.append(s);setTimeout(()=>s.remove(),1300)}}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let b=document.querySelector('.nav[data-page="'+id+'"]');document.getElementById('pageTitle').textContent=b?b.textContent.trim():'Welcome back!';renderAll();window.scrollTo(0,0)}
-document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-function initInputs(){let a=document.getElementById('subjectInputs');a.innerHTML='';subjects.forEach((s,i)=>{let c=document.createElement('div');c.className='card span-4';c.innerHTML='<h3>'+s+'</h3><div class="muted">'+names[i]+'</div><div class="field"><label>Jumlah soal hari ini</label><input type="number" min="0" max="999" id="count'+i+'" value="0"></div><button class="btn soft small" onclick="saveCount('+i+')">Save progress</button>';a.append(c)});['quickSubject','mistakeSubject'].forEach(id=>{document.getElementById(id).innerHTML=subjects.map((s,i)=>'<option value="'+i+'">'+s+' — '+names[i]+'</option>').join('')})}
-function saveCount(i){let v=Math.max(0,Number(document.getElementById('count'+i).value)||0);dayData().counts[i]=v;persist();checkQuestionAchievements();renderAll();notify('Progress soal tersimpan!')}
-function quickAdd(){let i=Number(document.getElementById('quickSubject').value),v=Number(document.getElementById('quickAmount').value);if(!v||v<1)return notify('Masukkan jumlah soal dulu ya.');dayData().counts[i]=(Number(dayData().counts[i])||0)+v;persist();document.getElementById('quickAmount').value='';checkQuestionAchievements();renderAll();notify('Berhasil menambahkan soal!')}
-function checkQuestionAchievements(){let t=totalQuestions();if(t>=data.target){award('target-'+today(),30);confetti()}if(t>=1)award('first-question',10);if(t>=100)award('hundred-'+today(),15)}
-function saveRoutine(i,v){let k=today();if(!data.routines[k])data.routines[k]=[false,false,false];data.routines[k][i]=v;if(v)award('routine-'+k+'-'+i,10);persist();renderHome()}
-function saveNote(){data.weeklyNote=document.getElementById('weeklyNote').value;persist();notify('Catatan tersimpan!')}
-function renderQuestions(){let d=dayData();subjects.forEach((s,i)=>{let el=document.getElementById('count'+i);if(el)el.value=d.counts[i]||0});let t=totalQuestions(),target=data.target;document.getElementById('questionTotal').textContent=t+' / '+target;document.getElementById('questionLeft').textContent=Math.max(0,target-t);document.getElementById('questionProgress').style.width=Math.min(100,t/target*100)+'%'}
-function renderHome(){let t=totalQuestions(),target=data.target;document.getElementById('homeQuestions').textContent=t+'/'+target;document.getElementById('homeProgress').style.width=Math.min(100,t/target*100)+'%';document.getElementById('progressCaption').textContent=t>=target?'Target hari ini tercapai. Proud of your effort!':(target-t)+' soal lagi menuju target hari ini.';document.getElementById('xpTotal').textContent=data.xp;let level=Math.floor(data.xp/100)+1;document.getElementById('levelText').textContent='Level '+level+' · '+(level<3?'Beginner':level<6?'Explorer':'Achiever');document.getElementById('streak').textContent=calcStreak();let days=Math.ceil((new Date('2027-04-20T00:00:00')-new Date())/86400000);document.getElementById('countdown').textContent=Math.max(0,days);let r=data.routines[today()]||[false,false,false];let labels=['Fundamental learning','Wangsit book practice','Evaluate practice questions'];document.getElementById('homeMissions').innerHTML=labels.map((x,i)=>'<label class="task '+(r[i]?'done':'')+'"><input type="checkbox" '+(r[i]?'checked':'')+' onchange="saveRoutine('+i+',this.checked)"><span class="task-text">'+x+'</span></label>').join('')}
-function calcStreak(){let n=0,d=new Date();for(let i=0;i<370;i++){let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let active=totalQuestions(k)>0||(data.routines[k]||[]).some(Boolean);if(active)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
-function renderPlanner(){let r=data.routines[today()]||[false,false,false];r.forEach((v,i)=>{let el=document.getElementById('routine'+i);if(el)el.checked=v});document.getElementById('weeklyNote').value=data.weeklyNote||''}
-let calDate=new Date();
-function changeMonth(n){calDate.setMonth(calDate.getMonth()+n);renderCalendar()}
-function renderCalendar(){let y=calDate.getFullYear(),m=calDate.getMonth();document.getElementById('monthTitle').textContent=calDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),g=document.getElementById('calendarGrid');g.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="cal-head">'+x+'</div>').join('');for(let i=0;i<first;i++)g.innerHTML+='<div></div>';for(let d=1;d<=days;d++){let k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),active=totalQuestions(k)>0||(data.routines[k]||[]).some(Boolean);g.innerHTML+='<div class="cal-day '+(k===today()?'today ':'')+(active?'has-data':'')+'" onclick="calendarSelect(\''+k+'\')">'+d+'</div>'}}
-function calendarSelect(k){document.getElementById('calendarDetail').innerHTML='<b>'+k+'</b><p class="muted">Total soal: '+totalQuestions(k)+'</p>'+subjects.map((s,i)=>'<span>'+s+': '+(dayData(k).counts[i]||0)+' · </span>').join('')}
-function addTryout(){let score=Number(document.getElementById('tryScore').value);if(!Number.isFinite(score)||score<0)return notify('Masukkan skor yang valid.');data.tryouts.push({date:document.getElementById('tryDate').value||today(),score,name:document.getElementById('tryName').value||'Tryout'});data.xp+=20;persist();renderAll();notify('Tryout tersimpan! +20 XP')}
-function renderTryouts(){let rows=document.getElementById('tryoutRows');rows.innerHTML=data.tryouts.length?data.tryouts.slice().reverse().map((x,i)=>'<tr><td>'+x.date+'</td><td>'+escapeHtml(x.name)+'</td><td><b>'+x.score+'</b></td><td><button class="btn pink small" onclick="deleteTryout('+(data.tryouts.length-1-i)+')">Delete</button></td></tr>').join(''):'<tr><td colspan="4" class="empty">Belum ada hasil tryout.</td></tr>';let max=Math.max(1,...data.tryouts.map(x=>x.score));document.getElementById('tryoutChart').innerHTML=data.tryouts.length?data.tryouts.map(x=>'<div class="subject-line"><span>'+escapeHtml(x.name)+'</span><div class="progress"><div style="width:'+x.score/max*100+'%"></div></div><b>'+x.score+'</b></div>').join(''):'<div class="empty">Grafik akan muncul setelah kamu mencatat tryout.</div>'}
-function deleteTryout(i){data.tryouts.splice(i,1);persist();renderAll()}
-function addMistake(){let topic=document.getElementById('mistakeTopic').value.trim();if(!topic)return notify('Isi topiknya dulu ya.');data.mistakes.push({subject:Number(document.getElementById('mistakeSubject').value),topic,reason:document.getElementById('mistakeReason').value,solution:document.getElementById('mistakeSolution').value,done:false});persist();['mistakeTopic','mistakeReason','mistakeSolution'].forEach(id=>document.getElementById(id).value='');renderMistakes();notify('Catatan kesalahan tersimpan!')}
-function renderMistakes(){let el=document.getElementById('mistakeList');el.innerHTML=data.mistakes.length?data.mistakes.map((x,i)=>'<div class="task"><input type="checkbox" '+(x.done?'checked':'')+' onchange="toggleMistake('+i+',this.checked)"><div style="flex:1"><b>'+escapeHtml(subjects[x.subject]+' · '+x.topic)+'</b><div class="muted">'+escapeHtml(x.reason)+'</div><details><summary class="muted">Lihat pembahasan</summary><p>'+escapeHtml(x.solution)+'</p></details></div><button class="btn pink small" onclick="deleteMistake('+i+')">×</button></div>').join(''):'<div class="empty">Belum ada catatan. Catat kesalahan agar bisa dipelajari lagi.</div>'}
-function toggleMistake(i,v){data.mistakes[i].done=v;if(v)award('mistake-'+i,5);persist();renderMistakes()}
-function deleteMistake(i){data.mistakes.splice(i,1);persist();renderMistakes()}
-function saveJournal(){data.journals[today()]={learn:journalLearn.value,hard:journalHard.value,thanks:journalThanks.value};persist();renderJournal();notify('Journal tersimpan!')}
-function renderJournal(){let x=data.journals[today()]||{};journalLearn.value=x.learn||'';journalHard.value=x.hard||'';journalThanks.value=x.thanks||'';let keys=Object.keys(data.journals).sort().reverse();journalHistory.innerHTML=keys.length?keys.map(k=>'<div class="task"><div><b>'+k+'</b><div class="muted">'+escapeHtml(data.journals[k].learn||'No entry')+'</div></div></div>').join(''):'<div class="empty">Your journal entries will appear here.</div>'}
-let timerSeconds=1500,timerInterval=null;
-function updateTimer(){document.getElementById('timer').textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0')}
-function setTimer(m){pauseTimer();timerSeconds=m*60;updateTimer()}
-function startTimer(){if(timerInterval)return;timerInterval=setInterval(()=>{if(timerSeconds>0){timerSeconds--;updateTimer()}else{pauseTimer();notify('Sesi selesai! Waktunya evaluasi atau istirahat.');}},1000)}
-function pauseTimer(){clearInterval(timerInterval);timerInterval=null}
-function resetTimer(){pauseTimer();timerSeconds=1500;updateTimer()}
-let audioCtx=null,osc=null;
-function toggleSound(){let b=document.getElementById('soundButton');if(osc){osc.stop();osc=null;b.textContent='▶ Play soft tone';return}try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();osc=audioCtx.createOscillator();let gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=220;gain.gain.value=.025;osc.connect(gain);gain.connect(audioCtx.destination);osc.start();b.textContent='■ Stop sound'}catch(e){notify('Audio tidak tersedia di browser ini.')}}
-function savePhoto(i,input){let f=input.files[0];if(!f)return;if(f.size>3*1024*1024)return notify('Pilih foto maksimal 3 MB.');let reader=new FileReader();reader.onload=()=>{data.photos[i]=reader.result;persist();renderPhotos();notify('Foto tersimpan di browser!')};reader.readAsDataURL(f)}
-function renderPhotos(){data.photos.forEach((src,i)=>{if(src)document.getElementById('photo'+i).innerHTML='<img src="'+src+'" alt="Dream board photo '+(i+1)+'">'});}
-const badgeInfo=[['first-question','🌱','First Step','Mencatat soal pertama'],['hundred-'+today(),'💯','Halfway Hero','Mencapai 100 soal hari ini'],['target-'+today(),'🏅','Daily Goal','Mencapai target soal hari ini'],['routine-'+today()+'-0','📖','Foundation','Menyelesaikan fundamental'],['routine-'+today()+'-1','📘','Wangsit Star','Menyelesaikan Wangsit'],['routine-'+today()+'-2','🔍','Evaluator','Menyelesaikan evaluasi']];
-function renderReports(){let total=Object.keys(data.days).reduce((a,k)=>a+totalQuestions(k),0);reportQuestions.textContent=total;reportXP.textContent=data.xp;reportTryouts.textContent=data.tryouts.length;analytics.innerHTML=subjects.map((s,i)=>{let n=Object.values(data.days).reduce((a,d)=>a+(Number(d.counts[i])||0),0);return '<div class="subject-line"><span>'+s+'</span><div class="progress"><div style="width:'+Math.min(100,n/Math.max(1,total)*100)+'%"></div></div><b>'+n+'</b></div>'}).join('');badges.innerHTML=badgeInfo.map(b=>'<div class="badge-item '+(data.awards.includes(b[0])?'':'locked')+'"><span class="emoji">'+b[1]+'</span><b>'+b[2]+'</b><div>'+b[3]+'</div></div>').join('');let week=Array.from({length:7},(_,i)=>dateOffset(-i)),sum=week.reduce((a,k)=>a+totalQuestions(k),0);weeklyReport.innerHTML='<div class="big-number">'+sum+'</div><div class="muted">Total soal dalam 7 hari terakhir</div><div class="progress"><div style="width:'+Math.min(100,sum/(data.target*6)*100)+'%"></div></div><p class="muted">Hari aktif: '+week.filter(k=>totalQuestions(k)>0).length+' dari 7 hari.</p>'}
-function saveTarget(){let n=Number(targetSetting.value);if(n<1||n>1000)return notify('Target harus antara 1 dan 1000.');data.target=n;persist();renderAll();notify('Target diperbarui!')}
-function enableNotifications(){if(!('Notification'in window))return notify('Browser ini tidak mendukung notifikasi.');Notification.requestPermission().then(p=>notify(p==='granted'?'Izin notifikasi aktif.':'Izin notifikasi belum diberikan.'))}
-function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='utbk-dream-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!v.days||!Array.isArray(v.tryouts))throw Error();data={...fresh(),...v};persist();renderAll();notify('Backup berhasil diimpor!')}catch(e){notify('File backup tidak valid.')}};r.readAsText(f)}
-function clearData(){if(confirm('Yakin ingin menghapus semua progres belajar? Buat backup terlebih dahulu jika diperlukan.')){localStorage.removeItem('dreamTrackerData');data=fresh();persist();renderAll();notify('Data belajar telah direset.')}}
-function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderAll(){renderHome();renderQuestions();renderPlanner();renderCalendar();renderTryouts();renderMistakes();renderJournal();renderPhotos();renderReports();targetSetting.value=data.target}
-function checkReminder(){if(!data.reminders||!('Notification'in window)||Notification.permission!=='granted')return;let h=new Date().getHours(),m=new Date().getMinutes();let times={7:'Fundamental learning 🌱',10:'Wangsit practice 📘',13:'Update progress 200 soal 📝',16:'Evaluation time 🔍',20:'Daily recap & journal 📔'};if(m===0&&times[h]){let key=today()+'-'+h;if(localStorage.getItem('reminder-'+key))return;new Notification('UTBK Dream Tracker',{body:times[h]});localStorage.setItem('reminder-'+key,'1')}}
-document.getElementById('todayDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-document.getElementById('tryDate').value=today();
-initInputs();renderAll();updateTimer();setInterval(checkReminder,30000);
-function applyTheme(theme) {
-  document.body.classList.toggle('dark', theme === 'dark');
-
-  const button = document.getElementById('themeToggle');
-
-  if (button) {
-    button.textContent =
-      theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
-  }
-
-  localStorage.setItem('dreamTrackerTheme', theme);
-}
-
-function toggleTheme() {
-  const isDark = document.body.classList.contains('dark');
-  applyTheme(isDark ? 'light' : 'dark');
-}
-
-applyTheme(localStorage.getItem('dreamTrackerTheme') || 'light'); 
-</script>
-</body>
-</html>
